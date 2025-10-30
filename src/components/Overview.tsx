@@ -1,10 +1,32 @@
-import { Link, SectionBox, TileChart } from '@kinvolk/headlamp-plugin/lib/components/common';
+import { Icon } from '@iconify/react';
+import { K8s } from '@kinvolk/headlamp-plugin/lib';
+import {
+  Link,
+  NameValueTable,
+  SectionBox,
+  StatusLabel,
+  Table,
+  TileChart,
+} from '@kinvolk/headlamp-plugin/lib/components/common';
 import { KubeObject, KubeObjectClass } from '@kinvolk/headlamp-plugin/lib/k8s/cluster';
-import { Box, FormControl, InputLabel, MenuItem, Select, useTheme } from '@mui/material';
-import { FC, useMemo, useState } from 'react';
+import Pod from '@kinvolk/headlamp-plugin/lib/K8s/pod';
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Box,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  useTheme,
+} from '@mui/material';
+import { FC, useEffect, useMemo, useState } from 'react';
+import { useAsoCheck } from '../hooks/useAsoCheck';
 import { KeyVault } from '../resources/KeyVault';
 import { PrivateEndpoint } from '../resources/Network';
 import { StorageAccount } from '../resources/StorageAccount';
+import { ASO404 } from './common/ASO';
 
 function getFailedCount(items: KubeObject[] | null) {
   if (items === null) return 0;
@@ -61,10 +83,19 @@ function getDisplayName(resourceClass: KubeObjectClass) {
 
 const AsoOverview: FC = () => {
   const [sortFilter, setSortFilter] = useState('failed');
+  const asoCheck = useAsoCheck();
 
   const [vaults] = KeyVault.useList();
   const [storageAccounts] = StorageAccount.useList();
   const [privateEndpoints] = PrivateEndpoint.useList();
+  const [pods] = K8s.ResourceClasses.Pod.useList({
+    namespace: asoCheck.namespace,
+  });
+
+  const controllers =
+    pods?.filter(
+      pod => pod.metadata.labels?.['app.kubernetes.io/name'] === 'azure-service-operator'
+    ) ?? [];
 
   const handleSortFilterChange = event => {
     setSortFilter(event.target.value);
@@ -107,13 +138,17 @@ const AsoOverview: FC = () => {
     }
   }, [vaults, storageAccounts, sortFilter]);
 
+  if (!asoCheck.allCrdsSuccessful) {
+    return <ASO404 />;
+  }
+
   return (
     <div>
       <SectionBox
         title={
           <Box display="flex" alignItems="center" mt={2}>
             <Box mr={2} ml={4}>
-              <h3>Flux Overview</h3>
+              <h3>ASO Overview</h3>
             </Box>
             <FormControl size="small" sx={{ minWidth: 200 }}>
               <InputLabel>Sort By</InputLabel>
@@ -138,6 +173,85 @@ const AsoOverview: FC = () => {
             </Box>
           ))}
         </Box>
+      </SectionBox>
+      <SectionBox title="ASO Checks">
+        <Accordion>
+          <AccordionSummary expandIcon={<Icon icon="mdi:chevron-down" />}>
+            <Box p={1} sx={{ display: 'flex', alignItems: 'center' }} gap={1}>
+              <Box>Version Information</Box>
+              <Box>
+                <StatusLabel status={!!asoCheck.version ? 'success' : 'warning'}>
+                  {asoCheck.version || 'Unknown'}
+                </StatusLabel>
+              </Box>
+            </Box>
+          </AccordionSummary>
+        </Accordion>
+        <Accordion>
+          <AccordionSummary expandIcon={<Icon icon="mdi:chevron-down" />}>
+            <Box p={1}>
+              <Box>Controllers</Box>
+              {/* show status whether all controllers are ready or not */}
+              {controllers?.length > 0 &&
+                (controllers?.every(controller => controller.status?.phase === 'Running') ? (
+                  <StatusLabel status="success">
+                    <Box display="flex" alignItems="center">
+                      <Box mt={0.2} mr={0.1}>
+                        <Icon icon="mdi:check" width={16} height={16} />
+                      </Box>
+                      All Controllers Ready
+                    </Box>{' '}
+                  </StatusLabel>
+                ) : (
+                  <StatusLabel status="warning">
+                    <Box display="flex" alignItems="center">
+                      <Box mt={0.2} mr={0.1}>
+                        <Icon icon="mdi:close" width={16} height={16} />
+                      </Box>{' '}
+                      Some Controllers Are Not Ready
+                    </Box>
+                  </StatusLabel>
+                ))}
+            </Box>
+          </AccordionSummary>
+          <AccordionDetails>
+            <Box p={2}>
+              <Controllers controllers={controllers} />
+            </Box>
+          </AccordionDetails>
+        </Accordion>
+        <Accordion>
+          <AccordionSummary expandIcon={<Icon icon="mdi:chevron-down" />}>
+            <Box p={1}>
+              <Box>CRDs</Box>
+              {/* see if all crds check passed */}
+              {asoCheck.allCrdsSuccessful ? (
+                <StatusLabel status="success">
+                  <Box display="flex" alignItems="center">
+                    <Box mt={0.2} mr={0.1}>
+                      <Icon icon="mdi:check" width={16} height={16} />
+                    </Box>
+                    All Checks Passed
+                  </Box>{' '}
+                </StatusLabel>
+              ) : (
+                <StatusLabel status="warning">
+                  <Box display="flex" alignItems="center">
+                    <Box mt={0.2} mr={0.1}>
+                      <Icon icon="mdi:close" width={16} height={16} />
+                    </Box>{' '}
+                    Some CRDs Are Not Ready
+                  </Box>
+                </StatusLabel>
+              )}
+            </Box>
+          </AccordionSummary>
+          <AccordionDetails>
+            <Box p={2}>
+              <CRDs />
+            </Box>
+          </AccordionDetails>
+        </Accordion>
       </SectionBox>
     </div>
   );
@@ -315,3 +429,60 @@ const AsoResourceOverview: FC<{ resourceClass: typeof KubeObject<any> }> = ({ re
 };
 
 export default AsoOverview;
+
+const Controllers: FC<{ controllers: Pod[] }> = ({ controllers }) => {
+  return (
+    <Table
+      data={controllers}
+      columns={[
+        {
+          header: 'Name',
+          accessorKey: 'metadata.name',
+        },
+        {
+          header: 'Namespace',
+          accessorKey: 'metadata.namespace',
+          Cell: ({ row: { original: item } }) => (
+            <Link routeName="namespace" params={{ name: item.metadata.namespace }}>
+              {item.metadata.namespace}
+            </Link>
+          ),
+        },
+        {
+          header: 'Status',
+          accessorFn: (item: Pod) => item.jsonData.status.phase,
+        },
+        {
+          header: 'Image',
+          accessorFn: (item: Pod) => item.spec.containers[0].image,
+        },
+      ]}
+    />
+  );
+};
+
+const CRDs: FC = () => {
+  const [crds] = K8s.ResourceClasses.CustomResourceDefinition.useList();
+  const [asoCrds, setAsoCrds] = useState([]);
+  useEffect(() => {
+    if (crds) setAsoCrds(crds?.filter(crd => crd.metadata.name.includes('azure.com')));
+  }, [crds]);
+
+  const rows = useMemo(() => {
+    return asoCrds.map(crd => {
+      return {
+        name: (
+          <Link routeName={'crd'} params={{ name: crd.metadata.name }}>
+            {crd.metadata.name}
+          </Link>
+        ),
+        value: crd?.status?.storedVersions.join(', '),
+      };
+    });
+  }, [asoCrds]);
+  return (
+    <>
+      <NameValueTable rows={rows} />
+    </>
+  );
+};
