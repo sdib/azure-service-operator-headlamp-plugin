@@ -3,6 +3,8 @@ import { registerRoute, registerSidebarEntry } from '@kinvolk/headlamp-plugin/li
 import { PrivateEndpointDetails } from './components/network/PrivateEndpointDetails';
 import { PrivateEndpointList } from './components/network/PrivateEndpointList';
 import AsoOverview from './components/Overview';
+import { BlobContainerDetails } from './components/storage/BlobContainerDetails';
+import { BlobServiceDetails } from './components/storage/BlobServiceDetails';
 import { StorageDetails } from './components/storage/StorageDetails';
 import { StorageList } from './components/storage/StorageList';
 import VaultDetails from './components/vault/VaultDetails';
@@ -15,24 +17,31 @@ addIcon('aso-icons:aso', {
 });
 
 registerSidebarEntry({
+  parent: null,
   name: 'aso',
   label: 'ASO',
-  icon: 'aso-icons:aso',
-  subtitle: 'Manage Azure resources',
   url: '/aso/overview',
+  icon: 'aso-icons:aso',
+});
+
+registerSidebarEntry({
+  name: 'aso.overview',
+  label: 'Overview',
+  url: '/aso/overview',
+  parent: 'aso',
 });
 
 registerRoute({
   path: '/aso/overview',
   component: () => <AsoOverview />,
-  sidebar: 'aso',
+  sidebar: 'aso.overview',
+  name: 'aso.overview',
   exact: true,
 });
 
 registerSidebarEntry({
-  name: 'aso-vaults',
+  name: 'aso.vaults',
   label: 'Vaults',
-  icon: 'ASO',
   subtitle: 'Manage Azure Key Vaults',
   url: '/aso/vaults',
   parent: 'aso',
@@ -41,21 +50,22 @@ registerSidebarEntry({
 registerRoute({
   path: '/aso/vaults',
   component: () => <VaultList />,
-  sidebar: 'aso-vaults',
+  sidebar: 'aso.vaults',
   exact: true,
+  name: 'aso.vaults',
 });
+
 registerRoute({
   path: '/aso/vaults/:namespace/:name',
   component: () => <VaultDetails />,
-  sidebar: 'aso-vaults',
+  sidebar: 'aso.vaults',
   exact: true,
-  name: 'Vault',
+  name: 'aso.vaults.details',
 });
 
 registerSidebarEntry({
-  name: 'aso-storageaccounts',
+  name: 'aso.storageaccounts',
   label: 'Storage Accounts',
-  icon: 'ASO',
   subtitle: 'Manage Azure Storage Accounts',
   url: '/aso/storageaccounts',
   parent: 'aso',
@@ -64,22 +74,39 @@ registerSidebarEntry({
 registerRoute({
   path: '/aso/storageaccounts',
   component: () => <StorageList />,
-  sidebar: 'aso-storageaccounts',
+  sidebar: 'aso.storageaccounts',
   exact: true,
+  name: 'aso.storageaccounts',
 });
 
 registerRoute({
   path: '/aso/storageaccounts/:namespace/:name',
   component: () => <StorageDetails />,
-  sidebar: 'aso-storageaccounts',
+  sidebar: 'aso.storageaccounts',
   exact: true,
-  name: 'StorageAccount',
+  name: 'aso.storageaccounts.details',
+});
+
+registerRoute({
+  path: '/aso/storageaccounts/:namespace/storageaccountsblobservices/:name',
+  sidebar: 'aso.storageaccounts',
+  component: () => <BlobServiceDetails />,
+  exact: true,
+  name: 'aso.storageaccountsblobservices.details',
+});
+
+registerRoute({
+  path: '/aso/storageaccounts/:namespace/storageaccountsblobservicescontainers/:name',
+  sidebar: 'aso.storageaccounts',
+  component: () => <BlobContainerDetails />,
+  exact: true,
+  name: 'aso.storageaccountsblobservicescontainers.details',
 });
 
 registerSidebarEntry({
-  name: 'aso-privateendpoints',
+  name: 'aso.privateendpoints',
   label: 'Private Endpoints',
-  icon: 'ASO',
+  // icon: 'ASO',
   subtitle: 'Manage Azure Private Endpoints',
   url: '/aso/privateendpoints',
   parent: 'aso',
@@ -88,14 +115,15 @@ registerSidebarEntry({
 registerRoute({
   path: '/aso/privateendpoints',
   component: () => <PrivateEndpointList />,
-  sidebar: 'aso-privateendpoints',
+  sidebar: 'aso.privateendpoints',
   exact: true,
+  name: 'aso.privateendpoints',
 });
 
 registerRoute({
   path: '/aso/privateendpoints/:namespace/:name',
   component: () => <PrivateEndpointDetails />,
-  sidebar: 'aso-privateendpoints',
+  sidebar: 'aso.privateendpoints',
   exact: true,
-  name: 'PrivateEndpoint',
+  name: 'aso.privateendpoints.details',
 });

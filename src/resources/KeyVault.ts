@@ -1,6 +1,6 @@
-import { KubeObject, KubeObjectInterface } from '@kinvolk/headlamp-plugin/lib/k8s/cluster';
+import { AsoResource, IAsoResource } from './common';
 
-export interface AsoKeyVault extends KubeObjectInterface {
+export interface AsoKeyVault extends IAsoResource {
   spec: {
     azureName?: string;
     location?: string;
@@ -23,7 +23,7 @@ export interface AsoKeyVault extends KubeObjectInterface {
   };
 }
 
-export class KeyVault extends KubeObject<AsoKeyVault> {
+export class KeyVault extends AsoResource<AsoKeyVault> {
   static kind = 'Vault';
   static apiName = 'vaults';
   static apiVersion = 'keyvault.azure.com/v1api20210401preview';

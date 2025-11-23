@@ -18,6 +18,6 @@ export const StorageList: FC = () => {
         } as any,
         'age',
       ]}
-    ></ResourceListView>
+    />
   );
 };

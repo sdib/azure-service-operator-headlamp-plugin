@@ -1,4 +1,3 @@
-import { Icon } from '@iconify/react';
 import { K8s } from '@kinvolk/headlamp-plugin/lib';
 import {
   Link,
@@ -8,8 +7,8 @@ import {
   Table,
   TileChart,
 } from '@kinvolk/headlamp-plugin/lib/components/common';
-import { KubeObject, KubeObjectClass } from '@kinvolk/headlamp-plugin/lib/k8s/cluster';
-import Pod from '@kinvolk/headlamp-plugin/lib/K8s/pod';
+import { KubeObject, KubeObjectClass } from '@kinvolk/headlamp-plugin/lib/lib/k8s/cluster';
+import Pod from '@kinvolk/headlamp-plugin/lib/lib/k8s/pod';
 import {
   Accordion,
   AccordionDetails,
@@ -23,6 +22,7 @@ import {
 } from '@mui/material';
 import { FC, useEffect, useMemo, useState } from 'react';
 import { useAsoCheck } from '../hooks/useAsoCheck';
+import { AsoResource } from '../resources/common';
 import { KeyVault } from '../resources/KeyVault';
 import { PrivateEndpoint } from '../resources/Network';
 import { StorageAccount } from '../resources/StorageAccount';
@@ -176,7 +176,7 @@ const AsoOverview: FC = () => {
       </SectionBox>
       <SectionBox title="ASO Checks">
         <Accordion>
-          <AccordionSummary expandIcon={<Icon icon="mdi:chevron-down" />}>
+          <AccordionSummary>
             <Box p={1} sx={{ display: 'flex', alignItems: 'center' }} gap={1}>
               <Box>Version Information</Box>
               <Box>
@@ -188,7 +188,7 @@ const AsoOverview: FC = () => {
           </AccordionSummary>
         </Accordion>
         <Accordion>
-          <AccordionSummary expandIcon={<Icon icon="mdi:chevron-down" />}>
+          <AccordionSummary>
             <Box p={1}>
               <Box>Controllers</Box>
               {/* show status whether all controllers are ready or not */}
@@ -197,7 +197,7 @@ const AsoOverview: FC = () => {
                   <StatusLabel status="success">
                     <Box display="flex" alignItems="center">
                       <Box mt={0.2} mr={0.1}>
-                        <Icon icon="mdi:check" width={16} height={16} />
+                        {/* <CheckIcon sx={{ width: 16, height: 16 }} />{' '} */}
                       </Box>
                       All Controllers Ready
                     </Box>{' '}
@@ -206,7 +206,7 @@ const AsoOverview: FC = () => {
                   <StatusLabel status="warning">
                     <Box display="flex" alignItems="center">
                       <Box mt={0.2} mr={0.1}>
-                        <Icon icon="mdi:close" width={16} height={16} />
+                        {/* <CloseIcon sx={{ width: 16, height: 16 }} />{' '} */}
                       </Box>{' '}
                       Some Controllers Are Not Ready
                     </Box>
@@ -221,7 +221,7 @@ const AsoOverview: FC = () => {
           </AccordionDetails>
         </Accordion>
         <Accordion>
-          <AccordionSummary expandIcon={<Icon icon="mdi:chevron-down" />}>
+          <AccordionSummary>
             <Box p={1}>
               <Box>CRDs</Box>
               {/* see if all crds check passed */}
@@ -229,7 +229,7 @@ const AsoOverview: FC = () => {
                 <StatusLabel status="success">
                   <Box display="flex" alignItems="center">
                     <Box mt={0.2} mr={0.1}>
-                      <Icon icon="mdi:check" width={16} height={16} />
+                      {/* <CheckIcon sx={{ width: 16, height: 16 }} />{' '} */}
                     </Box>
                     All Checks Passed
                   </Box>{' '}
@@ -238,7 +238,7 @@ const AsoOverview: FC = () => {
                 <StatusLabel status="warning">
                   <Box display="flex" alignItems="center">
                     <Box mt={0.2} mr={0.1}>
-                      <Icon icon="mdi:close" width={16} height={16} />
+                      {/* <CloseIcon sx={{ width: 16, height: 16 }} /> */}
                     </Box>{' '}
                     Some CRDs Are Not Ready
                   </Box>
@@ -257,24 +257,24 @@ const AsoOverview: FC = () => {
   );
 };
 
-declare module '@mui/material/styles' {
-  interface Palette {
-    chartStyles: {
-      defaultFillColor: string;
-      fillColor: string;
-      labelColor: string;
-    };
-  }
-  interface PaletteOptions {
-    chartStyles?: {
-      defaultFillColor?: string;
-      fillColor?: string;
-      labelColor?: string;
-    };
-  }
-}
+// declare module '@mui/material/styles' {
+//   interface Palette {
+//     chartStyles: {
+//       defaultFillColor: string;
+//       fillColor: string;
+//       labelColor: string;
+//     };
+//   }
+//   interface PaletteOptions {
+//     chartStyles?: {
+//       defaultFillColor?: string;
+//       fillColor?: string;
+//       labelColor?: string;
+//     };
+//   }
+// }
 
-const AsoResourceOverview: FC<{ resourceClass: typeof KubeObject<any> }> = ({ resourceClass }) => {
+const AsoResourceOverview: FC<{ resourceClass: typeof AsoResource<any> }> = ({ resourceClass }) => {
   const [crds] = resourceClass.useList();
   const theme = useTheme();
 
@@ -386,7 +386,7 @@ const AsoResourceOverview: FC<{ resourceClass: typeof KubeObject<any> }> = ({ re
     return (
       <Box>
         <Box>
-          <Link routeName={`/aso/${resourceClass.apiName}`}>{resourceClass.kind}s</Link>
+          <Link routeName={`aso.${resourceClass.apiName}`}>{resourceClass.kind}s</Link>
         </Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', mt: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>

@@ -1,6 +1,6 @@
-import { KubeObject, KubeObjectInterface } from '@kinvolk/headlamp-plugin/lib/k8s/cluster';
+import { AsoResource, IAsoResource } from './common';
 
-export interface AsoPrivateEndpoint extends KubeObjectInterface {
+export interface AsoPrivateEndpoint extends IAsoResource {
   spec: {
     azureName?: string;
     location?: string;
@@ -24,7 +24,7 @@ export interface AsoPrivateEndpoint extends KubeObjectInterface {
   };
 }
 
-export class PrivateEndpoint extends KubeObject<AsoPrivateEndpoint> {
+export class PrivateEndpoint extends AsoResource<AsoPrivateEndpoint> {
   static kind = 'PrivateEndpoint';
   static apiName = 'privateendpoints';
   static apiVersion = 'network.azure.com/v1api20220701';

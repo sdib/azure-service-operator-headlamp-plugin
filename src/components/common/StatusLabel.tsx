@@ -1,5 +1,5 @@
 import { StatusLabel as HLStatusLabel } from '@kinvolk/headlamp-plugin/lib/components/common';
-import { KubeObject } from '@kinvolk/headlamp-plugin/lib/K8s/KubeObject';
+import { KubeObject } from '@kinvolk/headlamp-plugin/lib/lib/k8s/cluster';
 import { Tooltip, Typography } from '@mui/material';
 
 interface StatusLabelProps {
