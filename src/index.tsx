@@ -1,5 +1,8 @@
 import { addIcon } from '@iconify/react';
 import { registerRoute, registerSidebarEntry } from '@kinvolk/headlamp-plugin/lib';
+import { AuthorizationOverview } from './components/authorization/AuthorizationOverview';
+import { RoleAssignmentDetails } from './components/authorization/RoleAssignmentDetails';
+import { RoleAssignmentList } from './components/authorization/RoleAssignmentList';
 import { PrivateEndpointDetails } from './components/network/PrivateEndpointDetails';
 import { PrivateEndpointList } from './components/network/PrivateEndpointList';
 import AsoOverview from './components/Overview';
@@ -44,6 +47,7 @@ registerSidebarEntry({
   label: 'Vaults',
   subtitle: 'Manage Azure Key Vaults',
   url: '/aso/vaults',
+  icon: 'aso-icons:vault',
   parent: 'aso',
 });
 
@@ -106,7 +110,6 @@ registerRoute({
 registerSidebarEntry({
   name: 'aso.privateendpoints',
   label: 'Private Endpoints',
-  // icon: 'ASO',
   subtitle: 'Manage Azure Private Endpoints',
   url: '/aso/privateendpoints',
   parent: 'aso',
@@ -126,4 +129,36 @@ registerRoute({
   sidebar: 'aso.privateendpoints',
   exact: true,
   name: 'aso.privateendpoints.details',
+});
+
+registerSidebarEntry({
+  name: 'aso.authorization',
+  label: 'Authorization',
+  subtitle: 'Manage Azure Role Assignments',
+  url: '/aso/authorization',
+  parent: 'aso',
+});
+
+registerRoute({
+  path: '/aso/authorization',
+  component: () => <AuthorizationOverview />,
+  sidebar: 'aso.authorization',
+  exact: true,
+  name: 'aso.authorization',
+});
+
+registerRoute({
+  path: '/aso/roleassignments',
+  component: () => <RoleAssignmentList />,
+  sidebar: 'aso.authorization',
+  exact: true,
+  name: 'aso.roleassignments',
+});
+
+registerRoute({
+  path: '/aso/roleassignments/:namespace/:name',
+  component: () => <RoleAssignmentDetails />,
+  sidebar: 'aso.authorization',
+  exact: true,
+  name: 'aso.roleassignments.details',
 });

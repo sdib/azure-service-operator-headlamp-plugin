@@ -22,6 +22,7 @@ import {
 } from '@mui/material';
 import { FC, useEffect, useMemo, useState } from 'react';
 import { useAsoCheck } from '../hooks/useAsoCheck';
+import { RoleAssignment } from '../resources/Authorization';
 import { AsoResource } from '../resources/common';
 import { KeyVault } from '../resources/KeyVault';
 import { PrivateEndpoint } from '../resources/Network';
@@ -77,6 +78,7 @@ function getDisplayName(resourceClass: KubeObjectClass) {
     vaults: 'Key Vaults',
     storageAccounts: 'Storage Accounts',
     privateEndpoints: 'Private Endpoints',
+    roleAssignments: 'Role Assignments',
   };
   return nameMap[resourceClass.apiName] || resourceClass.apiName;
 }
@@ -88,6 +90,7 @@ const AsoOverview: FC = () => {
   const [vaults] = KeyVault.useList();
   const [storageAccounts] = StorageAccount.useList();
   const [privateEndpoints] = PrivateEndpoint.useList();
+  const [roleAssignments] = RoleAssignment.useList();
   const [pods] = K8s.ResourceClasses.Pod.useList({
     namespace: asoCheck.namespace,
   });
@@ -106,6 +109,7 @@ const AsoOverview: FC = () => {
       { rc: StorageAccount, items: storageAccounts },
       { rc: KeyVault, items: vaults },
       { rc: PrivateEndpoint, items: privateEndpoints },
+      { rc: RoleAssignment, items: roleAssignments },
     ];
 
     const resourceData = itemsWithClass.map(({ rc, items }) => ({
