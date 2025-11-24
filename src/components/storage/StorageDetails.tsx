@@ -5,17 +5,29 @@ import { useParams } from 'react-router-dom';
 import { StorageAccount } from '../../resources/StorageAccount';
 import { BlobServicesList } from './BlobServiceList';
 
-export const StorageDetails: FC = () => {
-  const { name, namespace } = useParams<{ name: string; namespace: string }>();
+interface Props {
+  name?: string;
+  namespace?: string;
+}
+
+export const StorageDetails: FC<Props> = ({ name, namespace }) => {
+  let storageName = name;
+  let storageNamespace = namespace;
+
+  if (!storageName || !storageNamespace) {
+    const params = useParams<{ name: string; namespace: string }>();
+    storageName = params.name;
+    storageNamespace = params.namespace;
+  }
   const { t } = useTranslation('glossary');
 
   return (
     <>
       <DetailsGrid
         resourceType={StorageAccount}
-        name={name!}
+        name={storageName!}
         withEvents
-        namespace={namespace}
+        namespace={storageNamespace}
         extraInfo={item => [
           {
             name: 'Azure Name',
@@ -58,7 +70,13 @@ export const StorageDetails: FC = () => {
             value: item.jsonData.spec.owner?.armId,
           },
         ]}
-        extraSections={item => [<>{item && item.metadata && <BlobServicesList />}</>]}
+        extraSections={item => [
+          <>
+            {item && item.metadata && (
+              <BlobServicesList namespace={storageNamespace} ownerName={storageName} />
+            )}
+          </>,
+        ]}
       ></DetailsGrid>
     </>
   );

@@ -4,14 +4,23 @@ import { useParams } from 'react-router';
 import { StorageAccountsBlobServicesContainer } from '../../resources/StorageAccount';
 import StatusLabel from '../common/StatusLabel';
 
-export const BlobContainers: FC = () => {
-  const { name: ownerName, namespace } = useParams<{ name: string; namespace: string }>();
+interface Props {
+  ownerName?: string;
+  namespace?: string;
+}
+
+export const BlobContainers: FC<Props> = ({ ownerName, namespace }) => {
+  const params = useParams<{ name: string; namespace: string }>();
+  const effectiveOwnerName = ownerName ?? params.name;
+  const effectiveNamespace = namespace ?? params.namespace;
 
   return (
     <ResourceListView
       title="Blob Containers"
       resourceClass={StorageAccountsBlobServicesContainer}
-      filterFunction={c => c.getNamespace() === namespace && c.ownerName === ownerName}
+      filterFunction={c =>
+        c.getNamespace() === effectiveNamespace && c.ownerName === effectiveOwnerName
+      }
       columns={[
         'name',
         'namespace',
