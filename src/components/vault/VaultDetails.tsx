@@ -4,15 +4,26 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { KeyVault } from '../../resources/KeyVault';
 
-const VaultDetails: FC = () => {
-  const { name, namespace } = useParams<{ name: string; namespace: string }>();
+interface Props {
+  name?: string;
+  namespace?: string;
+}
+
+const VaultDetails: FC<Props> = ({ name, namespace }) => {
+  let vaultName = name;
+  let vaultNamespace = namespace;
+  if (!vaultName || !vaultNamespace) {
+    const params = useParams<{ namespace: string; name: string }>();
+    vaultName = params.name;
+    vaultNamespace = params.namespace;
+  }
   const { t } = useTranslation('glossary');
   return (
     <DetailsGrid
       resourceType={KeyVault}
-      name={name}
+      name={vaultName}
       withEvents
-      namespace={namespace}
+      namespace={vaultNamespace}
       extraInfo={(item: KeyVault) => [
         {
           name: t('Azure Name'),
